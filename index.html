@@ -7,72 +7,120 @@
     <style>
         :root {
             --duo-green: #58cc02;
+            --duo-green-border: #46a302;
             --duo-blue: #1cb0f6;
-            --duo-red: #ff4b4b;
+            --duo-blue-border: #1899d6;
+            --duo-red: #ea2b2b;
+            --duo-red-border: #ea2b2b;
             --duo-gray: #e5e5e5;
-            --text-dark: #4b4b4b;
+            --text-dark: #3c3c3c;
+            --bg-correct: #d7ffb8;
+            --bg-wrong: #ffdfe0;
         }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f7f7f7;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
+            background-color: #ffffff;
             margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
             color: var(--text-dark);
+            overflow: hidden;
         }
 
-        .card {
-            background: white;
-            padding: 2.5rem;
-            border-radius: 20px;
-            border: 2px solid var(--duo-gray);
-            box-shadow: 0 6px 0 var(--duo-gray);
-            text-align: center;
-            width: 350px;
-            position: relative;
+        /* Top Header & Progress Bar */
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 20px 40px;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            box-sizing: border-box;
         }
 
-        .level-indicator {
-            font-weight: bold;
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 24px;
             color: #afafaf;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+            cursor: pointer;
+            margin-right: 20px;
+            font-weight: bold;
         }
 
-        h1 { color: var(--duo-green); margin-bottom: 5px; }
-        
-        .pinyin-display {
-            font-size: 3.5rem;
-            font-weight: bold;
-            margin: 15px 0;
+        .progress-container {
+            flex-grow: 1;
+            background-color: var(--duo-gray);
+            height: 16px;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--duo-green);
+            width: 20%;
+            border-radius: 16px;
+            transition: width 0.3s ease;
+        }
+
+        /* Main Content Area */
+        .main-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin-bottom: 140px; /* Chừa chỗ cho footer */
+        }
+
+        .question-title {
+            font-size: 1.75rem;
+            font-weight: 800;
             color: var(--text-dark);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .display-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .pinyin-display {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--duo-blue);
+            margin: 0;
         }
 
         .hanzi-display {
-            font-size: 1.2rem;
-            color: #888;
-            margin-bottom: 20px;
+            font-size: 1.5rem;
+            color: #afafaf;
+            margin-top: 5px;
         }
 
-        .button-group {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        button {
+        /* Buttons styling */
+        button.duo-btn {
             border: none;
-            padding: 15px;
-            border-radius: 15px;
-            font-weight: bold;
+            border-radius: 16px;
+            font-weight: 700;
             font-size: 1rem;
             cursor: pointer;
-            transition: all 0.1s;
             text-transform: uppercase;
+            letter-spacing: 0.8px;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        button.duo-btn:active {
+            transform: translateY(4px);
+            box-shadow: none !important;
         }
 
         .btn-listen {
@@ -80,68 +128,143 @@
             color: var(--duo-blue);
             border: 2px solid var(--duo-gray);
             box-shadow: 0 4px 0 var(--duo-gray);
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
         }
 
         .btn-mic {
             background-color: var(--duo-blue);
             color: white;
-            box-shadow: 0 4px 0 #1899d6;
+            box-shadow: 0 4px 0 var(--duo-blue-border);
+            padding: 16px 50px;
+            font-size: 1.1rem;
         }
 
         .btn-mic.recording {
             background-color: var(--duo-red);
-            box-shadow: 0 4px 0 #d33131;
+            box-shadow: 0 4px 0 var(--duo-red-border);
             animation: pulse 1.5s infinite;
         }
 
-        .btn-next {
+        /* Large Footer Banner */
+        .footer-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 140px;
+            background-color: white;
+            border-top: 2px solid var(--duo-gray);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            box-sizing: border-box;
+            transition: background-color 0.2s;
+        }
+
+        .footer-banner.correct {
+            background-color: var(--bg-correct);
+            border-top-color: transparent;
+        }
+
+        .footer-banner.wrong {
+            background-color: var(--bg-wrong);
+            border-top-color: transparent;
+        }
+
+        .status-message {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .status-message img, .status-icon {
+            font-size: 2rem;
+        }
+
+        .status-message .details {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #4b4b4b;
+            margin-top: 4px;
+        }
+
+        .btn-action {
+            padding: 16px 40px;
+            min-width: 150px;
+        }
+
+        .btn-action.skip {
+            background-color: white;
+            color: #afafaf;
+            border: 2px solid var(--duo-gray);
+            box-shadow: 0 4px 0 var(--duo-gray);
+        }
+
+        .btn-action.check-disabled {
+            background-color: var(--duo-gray);
+            color: #afafaf;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-action.next {
             background-color: var(--duo-green);
             color: white;
-            box-shadow: 0 4px 0 #46a302;
-            display: none; /* Ẩn mặc định, chỉ hiện khi làm đúng */
+            box-shadow: 0 4px 0 var(--duo-green-border);
         }
 
-        button:active {
-            box-shadow: 0 0 0;
-            transform: translateY(4px);
+        .btn-action.wrong-next {
+            background-color: var(--duo-red);
+            color: white;
+            box-shadow: 0 4px 0 #b81d1d;
         }
-
-        #feedback {
-            margin: 20px 0;
-            font-weight: bold;
-            min-height: 1.5em;
-        }
-
-        .success { color: var(--duo-green); }
-        .error { color: var(--duo-red); }
 
         @keyframes pulse {
             0% { opacity: 1; }
-            50% { opacity: 0.7; }
+            50% { opacity: 0.6; }
             100% { opacity: 1; }
         }
     </style>
 </head>
 <body>
 
-    <div class="card">
-        <div class="level-indicator" id="level-text">Cấp độ 1/5</div>
-        <h1>Phát âm Pinyin</h1>
-        
-        <div class="pinyin-display" id="display-pinyin">nǐ hǎo</div>
-        <div class="hanzi-display" id="display-hanzi">(你好)</div>
-        
-        <div id="feedback"></div>
-
-        <div class="button-group">
-            <button id="listen-btn" class="btn-listen">🔊 NGHE MẪU</button>
-            <button id="mic-btn" class="btn-mic">🎙️ NHẤN ĐỂ NÓI</button>
-            <button id="next-btn" class="btn-next">TIẾP THEO ➔</button>
+    <!-- Header & Progress Bar -->
+    <div class="header">
+        <button class="btn-close" onclick="location.reload()">✕</button>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress"></div>
         </div>
     </div>
 
+    <!-- Main Content -->
+    <div class="main-container" id="game-content">
+        <div class="question-title">Hãy phát âm cụm từ Pinyin này</div>
+        
+        <div class="display-box">
+            <button id="listen-btn" class="duo-btn btn-listen">🔊</button>
+            <div class="pinyin-display" id="display-pinyin">nǐ hǎo</div>
+            <div class="hanzi-display" id="display-hanzi">你好</div>
+        </div>
+        
+        <button id="mic-btn" class="duo-btn btn-mic">🎙️ Nhấn để nói</button>
+    </div>
+
+    <!-- Footer Banner Bottom -->
+    <div class="footer-banner" id="footer-banner">
+        <div id="status-area">
+            <!-- Tin nhắn kết quả sẽ xuất hiện ở đây -->
+            <div class="status-message" style="color: #afafaf;">Hãy nhấn nút nói để làm bài tập nhé!</div>
+        </div>
+        <button id="action-btn" class="duo-btn btn-action check-disabled">Kiểm tra</button>
+    </div>
+
     <script>
-        // Danh sách các cấp độ
+        // Danh sách các cấp độ câu hỏi
         const levels = [
             { pinyin: "nǐ hǎo", hanzi: "你好" },
             { pinyin: "xiè xie", hanzi: "谢谢" },
@@ -151,27 +274,41 @@
         ];
 
         let currentLevel = 0;
+        let hasSpoken = false;
+        let speechResult = "";
 
-        const levelText = document.getElementById('level-text');
+        const progressBar = document.getElementById('progress');
         const displayPinyin = document.getElementById('display-pinyin');
         const displayHanzi = document.getElementById('display-hanzi');
         const micBtn = document.getElementById('mic-btn');
         const listenBtn = document.getElementById('listen-btn');
-        const nextBtn = document.getElementById('next-btn');
-        const feedback = document.getElementById('feedback');
+        const footerBanner = document.getElementById('footer-banner');
+        const statusArea = document.getElementById('status-area');
+        const actionBtn = document.getElementById('action-btn');
 
-        // 1. Hàm cập nhật giao diện khi đổi cấp độ
         function loadLevel() {
             const data = levels[currentLevel];
-            levelText.innerText = `Cấp độ ${currentLevel + 1}/${levels.length}`;
+            
+            // Cập nhật Progress Bar
+            const progressPercent = ((currentLevel) / levels.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Reset Giao diện chính
             displayPinyin.innerText = data.pinyin;
-            displayHanzi.innerText = `(${data.hanzi})`;
-            feedback.innerHTML = "";
-            nextBtn.style.display = "none";
+            displayHanzi.innerText = data.hanzi;
             micBtn.style.display = "block";
+            micBtn.innerText = "🎙️ Nhấn để nói";
+            
+            // Reset Footer Banner về trạng thái chờ
+            hasSpoken = false;
+            speechResult = "";
+            footerBanner.className = "footer-banner";
+            statusArea.innerHTML = `<div class="status-message" style="color: #afafaf;">Hãy nhấn nút nói để làm bài tập nhé!</div>`;
+            actionBtn.className = "duo-btn btn-action check-disabled";
+            actionBtn.innerText = "Kiểm tra";
         }
 
-        // 2. Tính năng Nghe mẫu (Text-to-Speech)
+        // Tính năng Phát âm mẫu
         listenBtn.addEventListener('click', () => {
             const msg = new SpeechSynthesisUtterance();
             msg.text = levels[currentLevel].hanzi;
@@ -179,7 +316,7 @@
             window.speechSynthesis.speak(msg);
         });
 
-        // 3. Tính năng Nhận diện giọng nói
+        // Web Speech API nhận diện giọng nói
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (SpeechRecognition) {
             const recognition = new SpeechRecognition();
@@ -187,49 +324,93 @@
 
             micBtn.addEventListener('click', () => {
                 recognition.start();
-                micBtn.innerText = "ĐANG NGHE...";
+                micBtn.innerText = "Đang lắng nghe...";
                 micBtn.classList.add('recording');
             });
 
             recognition.onresult = (event) => {
-                const result = event.results[0][0].transcript;
                 micBtn.classList.remove('recording');
-                micBtn.innerText = "🎙️ NHẤN ĐỂ NÓI";
-
-                const target = levels[currentLevel].hanzi;
+                micBtn.innerText = "🎙️ Nói lại";
                 
-                if (result.includes(target) || target.includes(result)) {
-                    feedback.innerHTML = `<span class="success">Chính xác! Bạn nói: ${result}</span>`;
-                    micBtn.style.display = "none";
-                    nextBtn.style.display = "block";
-                } else {
-                    feedback.innerHTML = `<span class="error">Chưa đúng, máy nghe là: ${result}</span>`;
-                }
+                speechResult = event.results[0][0].transcript;
+                hasSpoken = true;
+
+                // Kích hoạt nút "Kiểm tra" màu xanh dương khi đã nhận diện xong âm thanh
+                actionBtn.className = "duo-btn btn-action next";
+                actionBtn.style.backgroundColor = "var(--duo-blue)";
+                actionBtn.style.boxShadow = "0 4px 0 var(--duo-blue-border)";
+                statusArea.innerHTML = `<div class="status-message" style="color: var(--duo-blue)">Đã ghi âm thành công! Hãy bấm Kiểm tra.</div>`;
             };
 
             recognition.onerror = () => {
                 micBtn.classList.remove('recording');
-                micBtn.innerText = "🎙️ NHẤN ĐỂ NÓI";
-                alert("Lỗi microphone hoặc không nghe rõ.");
+                micBtn.innerText = "🎙️ Thử lại";
+                alert("Không nhận diện được giọng nói. Xin hãy thử lại!");
             };
         }
 
-        // 4. Nút chuyển cấp độ
-        nextBtn.addEventListener('click', () => {
-            currentLevel++;
-            if (currentLevel < levels.length) {
-                loadLevel();
-            } else {
-                levelText.innerText = "HOÀN THÀNH!";
-                displayPinyin.innerText = "🎉";
-                displayHanzi.innerText = "Chúc mừng bạn đã xong!";
-                nextBtn.style.display = "none";
-                micBtn.style.display = "none";
-                listenBtn.style.display = "none";
+        // Xử lý sự kiện khi bấm nút Action ở Footer (Kiểm tra -> Tiếp theo)
+        actionBtn.addEventListener('click', () => {
+            if (!hasSpoken) return; // Nếu chưa nói gì thì không làm gì cả
+
+            const target = levels[currentLevel].hanzi;
+
+            // 1. Trạng thái Đang Kiểm Tra kết quả
+            if (actionBtn.innerText === "KIỂM TRA") {
+                micBtn.style.display = "none"; // Ẩn mic đi
+
+                if (speechResult.includes(target) || target.includes(speechResult)) {
+                    // Trả lời ĐÚNG (Banner Xanh Lá)
+                    footerBanner.className = "footer-banner correct";
+                    actionBtn.style.backgroundColor = ""; // Reset style tạm thời để nhận class css
+                    actionBtn.style.boxShadow = "";
+                    actionBtn.className = "duo-btn btn-action next";
+                    actionBtn.innerText = "Tiếp theo";
+                    statusArea.innerHTML = `
+                        <div class="status-message" style="color: #58a700;">
+                            <span class="status-icon">✔</span> 
+                            <div>
+                                <span>Chính xác tuyệt vời!</span>
+                                <div class="details">Máy nghe thấy: "${speechResult}"</div>
+                            </div>
+                        </div>`;
+                } else {
+                    // Trả lời SAI (Banner Đỏ)
+                    footerBanner.className = "footer-banner wrong";
+                    actionBtn.className = "duo-btn btn-action wrong-next";
+                    actionBtn.innerText = "Đã hiểu";
+                    statusArea.innerHTML = `
+                        <div class="status-message" style="color: #ea2b2b;">
+                            <span class="status-icon">✕</span> 
+                            <div>
+                                <span>Đáp án đúng: ${target}</span>
+                                <div class="details">Máy nghe nhầm thành: "${speechResult || 'Không rõ'}"</div>
+                            </div>
+                        </div>`;
+                }
+            } 
+            // 2. Trạng thái Bấm Chuyển Câu (Tiếp theo / Đã hiểu)
+            else {
+                currentLevel++;
+                if (currentLevel < levels.length) {
+                    loadLevel();
+                } else {
+                    // Màn hình kết thúc khi hoàn thành toàn bộ
+                    progressBar.style.width = "100%";
+                    document.getElementById('game-content').innerHTML = `
+                        <div class="pinyin-display">🎉</div>
+                        <div class="question-title" style="margin-top:20px;">Bạn đã hoàn thành bài học xuất sắc!</div>
+                    `;
+                    footerBanner.className = "footer-banner";
+                    statusArea.innerHTML = `<div class="status-message" style="color: var(--duo-green)">Hẹn gặp lại bạn ngày mai!</div>`;
+                    actionBtn.className = "duo-btn btn-action next";
+                    actionBtn.innerText = "Hoàn thành";
+                    actionBtn.onclick = () => location.reload();
+                }
             }
         });
 
-        // Khởi tạo lần đầu
+        // Khởi động cấp độ đầu tiên
         loadLevel();
     </script>
 </body>

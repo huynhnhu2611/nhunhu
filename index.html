@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pinyin Check - Duolingo Style</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f7f7f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            border: 2px solid #e5e5e5;
+            box-shadow: 0 4px 0 #e5e5e5;
+            text-align: center;
+            width: 300px;
+        }
+
+        h1 { color: #58cc02; font-size: 1.5rem; }
+        
+        .pinyin-display {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #4b4b4b;
+        }
+
+        .btn-mic {
+            background-color: #1cb0f6;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #1899d6;
+            transition: all 0.1s;
+        }
+
+        .btn-mic:active {
+            box-shadow: 0 0 0;
+            transform: translateY(4px);
+        }
+
+        .btn-mic.recording {
+            background-color: #ff4b4b;
+            box-shadow: 0 4px 0 #d33131;
+        }
+
+        #feedback {
+            margin-top: 20px;
+            font-weight: bold;
+            min-height: 1.5em;
+        }
+
+        .success { color: #58cc02; }
+        .error { color: #ff4b4b; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Phát âm Pinyin</h1>
+        <div class="pinyin-display" id="target-word">nǐ hǎo</div>
+        <p>Nhấn mic và nói cụm từ trên:</p>
+        
+        <button id="mic-btn" class="btn-mic">NHẤN ĐỂ NÓI</button>
+        
+        <div id="feedback"></div>
+    </div>
+
+    <script>
+        const targetPinyin = "你好"; // Văn bản tiếng Trung để máy đối soát
+        const micBtn = document.getElementById('mic-btn');
+        const feedback = document.getElementById('feedback');
+
+        // Kiểm tra trình duyệt có hỗ trợ SpeechRecognition không
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        
+        if (!SpeechRecognition) {
+            feedback.innerHTML = "Trình duyệt của bạn không hỗ trợ nhận diện giọng nói.";
+        } else {
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'zh-CN'; // Thiết lập nhận diện tiếng Trung
+            recognition.interimResults = false;
+
+            micBtn.addEventListener('click', () => {
+                recognition.start();
+                micBtn.innerText = "ĐANG NGHE...";
+                micBtn.classList.add('recording');
+                feedback.innerHTML = "";
+            });
+
+            recognition.onresult = (event) => {
+                const result = event.results[0][0].transcript;
+                micBtn.classList.remove('recording');
+                micBtn.innerText = "NHẤN ĐỂ NÓI";
+
+                if (result.includes(targetPinyin)) {
+                    feedback.innerHTML = `<span class="success">Chính xác! (Bạn vừa nói: ${result})</span>`;
+                } else {
+                    feedback.innerHTML = `<span class="error">Thử lại nhé! (Máy nghe thành: ${result})</span>`;
+                }
+            };
+
+            recognition.onerror = (event) => {
+                micBtn.classList.remove('recording');
+                micBtn.innerText = "NHẤN ĐỂ NÓI";
+                feedback.innerHTML = "Lỗi: " + event.error;
+            };
+        }
+    </script>
+</body>
+</html>

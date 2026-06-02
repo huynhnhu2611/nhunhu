@@ -3,8 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pinyin Check - Duolingo Style</title>
+    <title>Pinyin Master - Duolingo Style</title>
     <style>
+        :root {
+            --duo-green: #58cc02;
+            --duo-blue: #1cb0f6;
+            --duo-red: #ff4b4b;
+            --duo-gray: #e5e5e5;
+            --text-dark: #4b4b4b;
+        }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f7f7f7;
@@ -13,111 +21,216 @@
             align-items: center;
             height: 100vh;
             margin: 0;
+            color: var(--text-dark);
         }
 
         .card {
             background: white;
-            padding: 2rem;
+            padding: 2.5rem;
             border-radius: 20px;
-            border: 2px solid #e5e5e5;
-            box-shadow: 0 4px 0 #e5e5e5;
+            border: 2px solid var(--duo-gray);
+            box-shadow: 0 6px 0 var(--duo-gray);
             text-align: center;
-            width: 300px;
+            width: 350px;
+            position: relative;
         }
 
-        h1 { color: #58cc02; font-size: 1.5rem; }
+        .level-indicator {
+            font-weight: bold;
+            color: #afafaf;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h1 { color: var(--duo-green); margin-bottom: 5px; }
         
         .pinyin-display {
-            font-size: 3rem;
+            font-size: 3.5rem;
             font-weight: bold;
-            margin: 20px 0;
-            color: #4b4b4b;
+            margin: 15px 0;
+            color: var(--text-dark);
+        }
+
+        .hanzi-display {
+            font-size: 1.2rem;
+            color: #888;
+            margin-bottom: 20px;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        button {
+            border: none;
+            padding: 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.1s;
+            text-transform: uppercase;
+        }
+
+        .btn-listen {
+            background-color: white;
+            color: var(--duo-blue);
+            border: 2px solid var(--duo-gray);
+            box-shadow: 0 4px 0 var(--duo-gray);
         }
 
         .btn-mic {
-            background-color: #1cb0f6;
+            background-color: var(--duo-blue);
             color: white;
-            border: none;
-            padding: 15px 30px;
-            border-radius: 15px;
-            font-weight: bold;
-            cursor: pointer;
             box-shadow: 0 4px 0 #1899d6;
-            transition: all 0.1s;
         }
 
-        .btn-mic:active {
+        .btn-mic.recording {
+            background-color: var(--duo-red);
+            box-shadow: 0 4px 0 #d33131;
+            animation: pulse 1.5s infinite;
+        }
+
+        .btn-next {
+            background-color: var(--duo-green);
+            color: white;
+            box-shadow: 0 4px 0 #46a302;
+            display: none; /* Ẩn mặc định, chỉ hiện khi làm đúng */
+        }
+
+        button:active {
             box-shadow: 0 0 0;
             transform: translateY(4px);
         }
 
-        .btn-mic.recording {
-            background-color: #ff4b4b;
-            box-shadow: 0 4px 0 #d33131;
-        }
-
         #feedback {
-            margin-top: 20px;
+            margin: 20px 0;
             font-weight: bold;
             min-height: 1.5em;
         }
 
-        .success { color: #58cc02; }
-        .error { color: #ff4b4b; }
+        .success { color: var(--duo-green); }
+        .error { color: var(--duo-red); }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
     </style>
 </head>
 <body>
 
     <div class="card">
+        <div class="level-indicator" id="level-text">Cấp độ 1/5</div>
         <h1>Phát âm Pinyin</h1>
-        <div class="pinyin-display" id="target-word">nǐ hǎo</div>
-        <p>Nhấn mic và nói cụm từ trên:</p>
         
-        <button id="mic-btn" class="btn-mic">NHẤN ĐỂ NÓI</button>
+        <div class="pinyin-display" id="display-pinyin">nǐ hǎo</div>
+        <div class="hanzi-display" id="display-hanzi">(你好)</div>
         
         <div id="feedback"></div>
+
+        <div class="button-group">
+            <button id="listen-btn" class="btn-listen">🔊 NGHE MẪU</button>
+            <button id="mic-btn" class="btn-mic">🎙️ NHẤN ĐỂ NÓI</button>
+            <button id="next-btn" class="btn-next">TIẾP THEO ➔</button>
+        </div>
     </div>
 
     <script>
-        const targetPinyin = "你好"; // Văn bản tiếng Trung để máy đối soát
+        // Danh sách các cấp độ
+        const levels = [
+            { pinyin: "nǐ hǎo", hanzi: "你好" },
+            { pinyin: "xiè xie", hanzi: "谢谢" },
+            { pinyin: "zhōng guó", hanzi: "中国" },
+            { pinyin: "māo", hanzi: "猫" },
+            { pinyin: "rén", hanzi: "人" }
+        ];
+
+        let currentLevel = 0;
+
+        const levelText = document.getElementById('level-text');
+        const displayPinyin = document.getElementById('display-pinyin');
+        const displayHanzi = document.getElementById('display-hanzi');
         const micBtn = document.getElementById('mic-btn');
+        const listenBtn = document.getElementById('listen-btn');
+        const nextBtn = document.getElementById('next-btn');
         const feedback = document.getElementById('feedback');
 
-        // Kiểm tra trình duyệt có hỗ trợ SpeechRecognition không
+        // 1. Hàm cập nhật giao diện khi đổi cấp độ
+        function loadLevel() {
+            const data = levels[currentLevel];
+            levelText.innerText = `Cấp độ ${currentLevel + 1}/${levels.length}`;
+            displayPinyin.innerText = data.pinyin;
+            displayHanzi.innerText = `(${data.hanzi})`;
+            feedback.innerHTML = "";
+            nextBtn.style.display = "none";
+            micBtn.style.display = "block";
+        }
+
+        // 2. Tính năng Nghe mẫu (Text-to-Speech)
+        listenBtn.addEventListener('click', () => {
+            const msg = new SpeechSynthesisUtterance();
+            msg.text = levels[currentLevel].hanzi;
+            msg.lang = 'zh-CN';
+            window.speechSynthesis.speak(msg);
+        });
+
+        // 3. Tính năng Nhận diện giọng nói
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        
-        if (!SpeechRecognition) {
-            feedback.innerHTML = "Trình duyệt của bạn không hỗ trợ nhận diện giọng nói.";
-        } else {
+        if (SpeechRecognition) {
             const recognition = new SpeechRecognition();
-            recognition.lang = 'zh-CN'; // Thiết lập nhận diện tiếng Trung
-            recognition.interimResults = false;
+            recognition.lang = 'zh-CN';
 
             micBtn.addEventListener('click', () => {
                 recognition.start();
                 micBtn.innerText = "ĐANG NGHE...";
                 micBtn.classList.add('recording');
-                feedback.innerHTML = "";
             });
 
             recognition.onresult = (event) => {
                 const result = event.results[0][0].transcript;
                 micBtn.classList.remove('recording');
-                micBtn.innerText = "NHẤN ĐỂ NÓI";
+                micBtn.innerText = "🎙️ NHẤN ĐỂ NÓI";
 
-                if (result.includes(targetPinyin)) {
-                    feedback.innerHTML = `<span class="success">Chính xác! (Bạn vừa nói: ${result})</span>`;
+                const target = levels[currentLevel].hanzi;
+                
+                if (result.includes(target) || target.includes(result)) {
+                    feedback.innerHTML = `<span class="success">Chính xác! Bạn nói: ${result}</span>`;
+                    micBtn.style.display = "none";
+                    nextBtn.style.display = "block";
                 } else {
-                    feedback.innerHTML = `<span class="error">Thử lại nhé! (Máy nghe thành: ${result})</span>`;
+                    feedback.innerHTML = `<span class="error">Chưa đúng, máy nghe là: ${result}</span>`;
                 }
             };
 
-            recognition.onerror = (event) => {
+            recognition.onerror = () => {
                 micBtn.classList.remove('recording');
-                micBtn.innerText = "NHẤN ĐỂ NÓI";
-                feedback.innerHTML = "Lỗi: " + event.error;
+                micBtn.innerText = "🎙️ NHẤN ĐỂ NÓI";
+                alert("Lỗi microphone hoặc không nghe rõ.");
             };
         }
+
+        // 4. Nút chuyển cấp độ
+        nextBtn.addEventListener('click', () => {
+            currentLevel++;
+            if (currentLevel < levels.length) {
+                loadLevel();
+            } else {
+                levelText.innerText = "HOÀN THÀNH!";
+                displayPinyin.innerText = "🎉";
+                displayHanzi.innerText = "Chúc mừng bạn đã xong!";
+                nextBtn.style.display = "none";
+                micBtn.style.display = "none";
+                listenBtn.style.display = "none";
+            }
+        });
+
+        // Khởi tạo lần đầu
+        loadLevel();
     </script>
 </body>
 </html>
